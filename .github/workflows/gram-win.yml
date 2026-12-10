@@ -123,6 +123,22 @@ jobs:
           set CARGO_INCREMENTAL=0
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
 
+      # gram fork: keep the built libraries even if a later stage fails,
+      # so a rerun does not rebuild Qt and WebRTC from scratch.
+      - name: Save partial ThirdParty.
+        if: always() && steps.cache-third-party.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.TBUILD }}\ThirdParty
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save partial Libraries.
+        if: always() && steps.cache-libs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.LibrariesPath }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Read configuration matrix.
         shell: bash
         run: |

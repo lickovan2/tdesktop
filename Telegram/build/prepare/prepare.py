@@ -2010,12 +2010,9 @@ winarm:
     SET "RUST_TARGET=aarch64-pc-windows-msvc"
     SET "RUST_BUILD_STD="
 win:
-    cargo new --lib --vcs none tdesktop_rust
+    rem gram fork: serde 1.0.229 pinned by wallet-engine is yanked, use a committed lockfile.
+    xcopy /E /I /Y """ + os.path.join(scriptPath, 'gram_rust') + """ tdesktop_rust
     cd tdesktop_rust
-    echo pub use ::tlottie;> src\\lib.rs
-    echo pub use ::wallet_engine;>> src\\lib.rs
-    cargo add --path ..\\tlottie --features c-api
-    cargo add --path ..\\wallet-engine
     cargo rustc --lib --release ^
         --crate-type staticlib --crate-type cdylib ^
         %RUST_BUILD_STD% ^
