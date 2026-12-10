@@ -3,6 +3,9 @@
     <file alias="art/background.tgv">../../art/background.tgv</file>
     <file alias="art/bg_thumbnail.png">../../art/bg_thumbnail.png</file>
     <file alias="art/bg_initial.jpg">../../art/bg_initial.jpg</file>
+    <file alias="art/gram_logo.svg">../../art/gram_logo.svg</file>
+    <file alias="art/gram_logo.png">../../art/gram_logo.png</file>
+    <file alias="art/gram_diamond.svg">../../art/gram_diamond.svg</file>
     <file alias="art/business_logo.png">../../art/business_logo.png</file>
     <file alias="art/affiliate_logo.png">../../art/affiliate_logo.png</file>
     <file alias="art/logo_256.png">../../art/logo_256.png</file>

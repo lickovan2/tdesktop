@@ -1222,6 +1222,9 @@ PRIVATE
     history/view/history_view_element_overlay.h
     history/view/history_view_element.cpp
     history/view/history_view_element.h
+    # gram fork: token card
+    history/view/history_view_token_card.cpp
+    history/view/history_view_token_card.h
     history/view/history_view_emoji_interactions.cpp
     history/view/history_view_emoji_interactions.h
     history/view/history_view_empty_list_bubble.cpp
@@ -2590,6 +2593,21 @@ PRIVATE
     wallet/wallet_diamond_flight.h
     wallet/wallet_engine.cpp
     wallet/wallet_engine.h
+    # gram fork: jettons/market
+    wallet/wallet_jettons.cpp
+    wallet/wallet_jettons.h
+    wallet/wallet_market.cpp
+    wallet/wallet_market.h
+    wallet/wallet_tokens_api.h
+    # gram fork: swap
+    gram/gram_cell.cpp
+    gram/gram_cell.h
+    wallet/wallet_swap.cpp
+    wallet/wallet_swap.h
+    wallet/wallet_swap_payloads.cpp
+    wallet/wallet_swap_payloads.h
+    wallet/wallet_swap_routes.cpp
+    wallet/wallet_swap_routes.h
     wallet/wallet_fiat.cpp
     wallet/wallet_fiat.h
     wallet/wallet_gift_move_presentation.cpp
@@ -2852,6 +2870,9 @@ if (WIN32)
     # COMMENT
     #     $<IF:${release},"Appending compatibility manifest.","Finalizing build.">
     # )
+
+    # gram fork: QNetworkAccessManager (wallet_market) pulls QDnsLookup.
+    target_link_libraries(Telegram PRIVATE dnsapi)
 
     if (DESKTOP_APP_WIN7_BASELINE)
         target_link_libraries(Telegram PRIVATE desktop-app::win_directx_helper)

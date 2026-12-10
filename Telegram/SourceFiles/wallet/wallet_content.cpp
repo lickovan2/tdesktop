@@ -111,6 +111,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "wallet/wallet_chat_show.h"
 #include "wallet/wallet_collectible_media.h"
 #include "wallet/wallet_collectibles.h"
+#include "wallet/wallet_jettons.h" // gram fork
+#include "wallet/wallet_market.h" // gram fork
+#include "wallet/wallet_swap.h" // gram fork
+#include "wallet/wallet_tokens_api.h" // gram fork
 #include "wallet/wallet_collectibles_viewport.h"
 #include "wallet/wallet_comment.h"
 #include "wallet/wallet_custody.h"
@@ -14352,7 +14356,10 @@ void Content::setupContent() {
 
 	auto emptyFace = rpl::combine(
 		HistoryShownValue(&_show->session()),
-		wallet->collectiblesTabValue(),
+		rpl::combine(
+			wallet->collectiblesTabValue(),
+			TokensTabValue(&_show->session()) // gram fork
+		) | rpl::map(rpl::mappers::_1 || rpl::mappers::_2),
 		wallet->listsEmptyStateValue(),
 		wallet->presenceValue()
 	) | rpl::map([](
@@ -14406,9 +14413,14 @@ void Content::setupContent() {
 	rowsTopSkip->toggleOn(rpl::combine(
 		std::move(collectiblesShown),
 		wallet->collectiblesTabValue(),
-		HistoryShownValue(&_show->session())
-	) | rpl::map([](bool available, bool collectibles, bool history) {
-		return history || (available && collectibles);
+		HistoryShownValue(&_show->session()),
+		TokensTabValue(&_show->session()) // gram fork
+	) | rpl::map([](
+			bool available,
+			bool collectibles,
+			bool history,
+			bool tokens) {
+		return tokens || history || (available && collectibles);
 	}));
 	rowsTopSkip->finishAnimating();
 
@@ -14684,6 +14696,8 @@ void Content::setupContent() {
 	listWrap->toggleOn(TransactionsShownValue(&_show->session()));
 	listWrap->finishAnimating();
 
+	AddTokensList(column, _show); // gram fork: "Tokens" tab list
+
 	const auto collectiblesWrap = column->add(
 		object_ptr<Ui::SlideWrap<CollectiblesViewport>>(
 			column,
@@ -14854,20 +14868,30 @@ void Content::setupPinned() {
 				nullptr));
 		});
 	});
+	// gram fork: swap pill next to add funds / send.
+	const auto swap = addPill(tr::lng_gram_swap_title(), [show = _show] {
+		WhenWalletReady(show, [=] {
+			ShowSwapBox(show, QString::fromLatin1(Tokens::kGramMaster), QString());
+		});
+	});
 	buttons->widthValue(
 	) | rpl::on_next([=](int width) {
-		const auto single = (width - st::walletButtonsSkip) / 2;
+		// gram fork: three pills instead of two.
+		const auto skip = st::walletButtonsSkip;
+		const auto single = (width - 2 * skip) / 3;
 		addFunds->setFullWidth(single);
 		addFunds->moveToLeft(0, 0, width);
-		const auto left = single + st::walletButtonsSkip;
-		send->setFullWidth(width - left);
-		send->moveToLeft(left, 0, width);
+		send->setFullWidth(single);
+		send->moveToLeft(single + skip, 0, width);
+		const auto left = 2 * (single + skip);
+		swap->setFullWidth(width - left);
+		swap->moveToLeft(left, 0, width);
 	}, buttons->lifetime());
 
 	_show->session().wallet().presenceValue(
 	) | rpl::on_next([=](Presence presence) {
 		const auto ready = (presence == Presence::Ready);
-		for (const auto button : { addFunds, send }) {
+		for (const auto button : { addFunds, send, swap }) { // gram fork
 			SetButtonDisabledLook(button, !ready);
 		}
 	}, buttons->lifetime());
@@ -15295,12 +15319,29 @@ void Content::setupTabs(rpl::producer<bool> collectiblesShown) {
 				_pinnedInner,
 				st::walletTabsSlider)));
 	const auto tabs = _tabsWrap->entity();
-	tabs->setSections({
-		tr::lng_wallet_rows_title(tr::now),
-		tr::lng_wallet_rows_collectibles(tr::now),
-	});
-	tabs->fitWidthToSections();
-	tabs->setNaturalWidth(tabs->width());
+	// gram fork: Transactions / Tokens / Collectibles, the last one only
+	// while the wallet has collectibles.
+	const auto session = &_show->session();
+	const auto tokensTitle = [] {
+		return Tokens::Localized(
+			tr::lng_gram_tokens_tab(tr::now),
+			"Токены");
+	};
+	const auto withCollectibles = tabs->lifetime().make_state<bool>(false);
+	const auto setTabSections = [=](bool collectibles) {
+		*withCollectibles = collectibles;
+		auto sections = std::vector<QString>{
+			tr::lng_wallet_rows_title(tr::now),
+			tokensTitle(),
+		};
+		if (collectibles) {
+			sections.push_back(tr::lng_wallet_rows_collectibles(tr::now));
+		}
+		tabs->setSections(sections);
+		tabs->fitWidthToSections();
+		tabs->setNaturalWidth(tabs->width());
+	};
+	setTabSections(false);
 	_tabsShadow = Ui::CreateChild<Ui::PlainShadow>(this);
 
 	// Without collectibles the first tab stands alone, scrolling with the list.
@@ -15320,25 +15361,55 @@ void Content::setupTabs(rpl::producer<bool> collectiblesShown) {
 	}, label->lifetime());
 
 	const auto wallet = &_show->session().wallet();
-	tabs->setActiveSectionFast(wallet->collectiblesTab() ? 1 : 0);
+	const auto activeIndex = [=] {
+		return (wallet->collectiblesTab() && *withCollectibles)
+			? 2
+			: TokensTab(session)
+			? 1
+			: 0;
+	};
+	tabs->setActiveSectionFast(activeIndex());
 	tabs->sectionActivated(
 	) | rpl::on_next([=](int index) {
-		wallet->setCollectiblesTab(index == 1);
+		SetTokensTab(session, index == 1);
+		wallet->setCollectiblesTab(index == 2);
 		_scroll->scrollToY(0);
 	}, tabs->lifetime());
 
-	wallet->collectiblesTabValue(
-	) | rpl::on_next([=](bool collectibles) {
-		const auto index = collectibles ? 1 : 0;
+	rpl::combine(
+		wallet->collectiblesTabValue(),
+		TokensTabValue(session)
+	) | rpl::on_next([=] {
+		const auto index = activeIndex();
 		if (tabs->activeSection() != index) {
 			tabs->setActiveSectionFast(index);
 		}
 	}, tabs->lifetime());
 
+	rpl::duplicate(
+		collectiblesShown
+	) | rpl::distinct_until_changed(
+	) | rpl::on_next([=](bool collectibles) {
+		if (*withCollectibles != collectibles) {
+			setTabSections(collectibles);
+			tabs->setActiveSectionFast(activeIndex());
+		}
+	}, tabs->lifetime());
+
 	rpl::combine(
 		std::move(collectiblesShown),
-		TransactionsShownValue(&_show->session())
-	) | rpl::map([](bool shown, bool transactions) {
+		TransactionsShownValue(&_show->session()),
+		HistoryShownValue(session),
+		wallet->balanceNanoValue(),
+		TokensTabValue(session)
+	) | rpl::map([](
+			bool collectibles,
+			bool transactions,
+			bool history,
+			int64 balance,
+			bool tokens) {
+		// gram fork: the strip stays while there is anything to switch to.
+		const auto shown = collectibles || history || balance || tokens;
 		return std::make_pair(shown, transactions && !shown);
 	}) | rpl::distinct_until_changed(
 	) | rpl::on_next([=](std::pair<bool, bool> sections) {
@@ -16438,9 +16509,10 @@ rpl::producer<bool> TransactionsShownValue(
 		not_null<Main::Session*> session) {
 	return rpl::combine(
 		HistoryShownValue(session),
-		session->wallet().collectiblesTabValue()
-	) | rpl::map([](bool history, bool collectibles) {
-		return history && !collectibles;
+		session->wallet().collectiblesTabValue(),
+		TokensTabValue(session) // gram fork
+	) | rpl::map([](bool history, bool collectibles, bool tokens) {
+		return history && !collectibles && !tokens;
 	}) | rpl::distinct_until_changed();
 }
 

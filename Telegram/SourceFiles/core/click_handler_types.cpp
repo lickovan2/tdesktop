@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "storage/storage_account.h"
 #include "history/history.h"
 #include "history/view/history_view_element.h"
+#include "history/view/history_view_token_card.h" // gram fork
 #include "history/history_item.h"
 #include "inline_bots/bot_attach_web_view.h"
 #include "iv/iv_instance.h"
@@ -817,6 +818,15 @@ QString CashtagClickHandler::copyToClipboardContextItemText() const {
 void CashtagClickHandler::onClick(ClickContext context) const {
 	const auto button = context.button;
 	if (button == Qt::LeftButton || button == Qt::MiddleButton) {
+		// gram fork: a known jetton ticker opens the swap instead.
+		if (button == Qt::LeftButton) {
+			const auto my = context.other.value<ClickHandlerContext>();
+			if (const auto controller = my.sessionWindow.get()) {
+				if (HistoryView::TokenCardCashtagClick(controller, _tag)) {
+					return;
+				}
+			}
+		}
 		SearchByHashtag(context, _tag);
 	}
 }
@@ -1004,7 +1014,14 @@ void TonAddressClickHandler::onClick(ClickContext context) const {
 	}
 	const auto my = context.other.value<ClickHandlerContext>();
 	if (const auto controller = my.sessionWindow.get()) {
-		Wallet::OpenAddressEntity(controller, _address);
+		// gram fork: a jetton master opens the swap, others as before.
+		const auto weak = base::make_weak(controller);
+		const auto address = _address;
+		HistoryView::TokenCardAddressClick(controller, address, [=] {
+			if (const auto strong = weak.get()) {
+				Wallet::OpenAddressEntity(strong, address);
+			}
+		});
 	}
 }
 

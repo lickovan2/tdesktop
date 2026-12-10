@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_element.h"
+#include "history/view/history_view_token_card.h" // gram fork
 
 #include "api/api_transcribes.h"
 #include "apiwrap.h"
@@ -3556,6 +3557,7 @@ void Element::clickHandlerActiveChanged(
 	}
 	HoveredLink(active ? this : nullptr);
 	repaint();
+	TokenCardLinkHover(&history()->session(), handler, active); // gram fork
 	if (const auto media = this->media()) {
 		media->clickHandlerActiveChanged(handler, active);
 	}

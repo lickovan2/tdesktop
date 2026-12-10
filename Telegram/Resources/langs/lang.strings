@@ -9475,4 +9475,60 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_story_music_add_to_saved" = "Add to Saved Messages";
 "lng_story_music_add_to_profile" = "Add to Profile";
 
+// gram fork: token card
+"lng_gram_card_buy" = "Buy";
+"lng_gram_card_sell" = "Sell";
+"lng_gram_card_range_day" = "24H";
+"lng_gram_card_range_week" = "7D";
+"lng_gram_card_range_month" = "30D";
+"lng_gram_card_mcap" = "MC {amount}";
+"lng_gram_card_loading" = "Loading...";
+"lng_gram_card_no_chart" = "No chart yet";
+
+// gram fork: jettons
+"lng_gram_tokens_tab" = "Tokens";
+"lng_gram_tokens_empty" = "No tokens in this wallet yet.";
+"lng_gram_tokens_loading" = "Loading tokens...";
+"lng_gram_tokens_buy" = "Buy";
+"lng_gram_tokens_sell" = "Sell";
+"lng_gram_tokens_send" = "Send";
+"lng_gram_tokens_send_soon" = "Sending tokens will be available soon.";
+"lng_gram_tokens_mcap" = "Market cap";
+"lng_gram_tokens_holders" = "Holders";
+"lng_gram_tokens_address" = "Address";
+"lng_gram_tokens_native" = "Native coin";
+"lng_gram_tokens_range_day" = "24H";
+"lng_gram_tokens_range_week" = "7D";
+"lng_gram_tokens_range_month" = "30D";
+"lng_gram_tokens_no_chart" = "No chart yet";
+"lng_gram_tokens_footer" = "Prices are taken from STON.fi and DeDust pools.";
+"lng_gram_tokens_copied" = "Address copied to clipboard.";
+
+// gram fork: swap
+"lng_gram_swap_title" = "Swap";
+"lng_gram_swap_button" = "Swap";
+"lng_gram_swap_pay" = "You pay";
+"lng_gram_swap_receive" = "You receive";
+"lng_gram_swap_flip" = "Switch";
+"lng_gram_swap_balance" = "Balance: {amount}";
+"lng_gram_swap_rate" = "Rate";
+"lng_gram_swap_route" = "Route";
+"lng_gram_swap_slippage" = "Slippage";
+"lng_gram_swap_change" = "Change";
+"lng_gram_swap_min" = "Minimum received";
+"lng_gram_swap_gas" = "Network fee";
+"lng_gram_swap_gas_value" = "0.2–0.3 GRAM, the unused part is returned";
+"lng_gram_swap_quoting" = "Looking for the best price...";
+"lng_gram_swap_no_route" = "No pool found for this pair.";
+"lng_gram_swap_insufficient" = "Not enough {symbol}.";
+"lng_gram_swap_choose" = "Choose token";
+"lng_gram_swap_search" = "Search or paste token address";
+"lng_gram_swap_sent" = "Swap sent. Tokens will arrive in a few seconds.";
+"lng_gram_swap_failed" = "Could not prepare the swap. Try again.";
+"lng_gram_swap_not_ready" = "The wallet is not ready yet.";
+"lng_gram_swap_enter" = "Enter amount";
+"lng_gram_swap_best" = "best";
+"lng_gram_swap_impact" = "price impact {percent}";
+"lng_gram_swap_refresh" = "Refresh rate";
+
 // Keys finished

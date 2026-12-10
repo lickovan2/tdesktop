@@ -284,6 +284,11 @@ public:
 	void onClick(ClickContext context) const override;
 	TextEntity getTextEntity() const override;
 
+	// gram fork: the token card reads the address on hover.
+	[[nodiscard]] const QString &address() const {
+		return _address;
+	}
+
 private:
 	QString _address;
 
